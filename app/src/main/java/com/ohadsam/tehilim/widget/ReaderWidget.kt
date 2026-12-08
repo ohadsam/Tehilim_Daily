@@ -268,13 +268,13 @@ class ReaderWidget : GlanceAppWidget() {
                     Row(GlanceModifier.defaultWeight().clickable(openApp(context, m.src.route))) {}
                 }
                 HeaderBadges(context, m.reminderCount, 0)
+                // 📕 = close the book: one tap from any chapter back to the landing screen (kept next to the bookmark button).
+                if (!m.landing && m.landingEnabled) Pill("📕", actionRunCallback<CloseToLanding>(), GlanceModifier.padding(start = 4.dp))
                 if (!m.landing) {
                     // One bookmark button: tap to show the ＋ buttons next to the verses, tap again (or add one) to hide them.
                     Pill(if (m.bmMode) "🔖 ✓" else "🔖＋", actionRunCallback<ToggleBookmarkMode>(), GlanceModifier.padding(start = 4.dp), highlighted = m.bmMode)
                     if (m.bmMode && m.bookmarkCount > 0) Pill("הכל (${m.bookmarkCount})", openApp(context, "bookmarks"), GlanceModifier.padding(start = 4.dp))
                 }
-                // Back to the landing screen (only when the landing screen is enabled for this widget).
-                if (!m.landing && m.landingEnabled) Pill("סגור", actionRunCallback<CloseToLanding>(), GlanceModifier.padding(start = 4.dp))
                 m.configAction?.let { Pill("⚙", it, GlanceModifier.padding(start = 4.dp)) }
             }
             m.src.personTag?.let {
@@ -434,7 +434,7 @@ class ToggleSaid : ActionCallback {
     }
 }
 
-/** "סגור": leave the reading view and show the landing screen again (the saved chapter position stays, shared with the app). */
+/** 📕: leave the reading view and show the landing screen again (the saved chapter position stays, shared with the app). */
 class CloseToLanding : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         updateAppWidgetState(context, glanceId) {

@@ -1,6 +1,15 @@
 package com.ohadsam.tehilim.ui.nav
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -50,14 +59,39 @@ fun AppRoot(container: AppContainer, startRoute: String? = null, onRouteHandled:
         if (incomingShare != null) runCatching { nav.navigate("share") { launchSingleTop = true } }
     }
     com.ohadsam.tehilim.ui.update.UpdatePrompt(container, onOpen = { nav.navigate("update") { launchSingleTop = true } })
+    /** Opens what a global-search result points at; the five bottom tabs keep their own back stack like a tap on the bar. */
+    fun go(target: com.ohadsam.tehilim.search.HitTarget) {
+        when (target) {
+            is com.ohadsam.tehilim.search.HitTarget.Chapter -> nav.navigate("browse?chapter=${target.chapter}&verse=${target.verse}")
+            is com.ohadsam.tehilim.search.HitTarget.Favorite -> nav.navigate("favorite/${target.id}")
+            is com.ohadsam.tehilim.search.HitTarget.Person -> nav.navigate("person/${target.id}")
+            is com.ohadsam.tehilim.search.HitTarget.Route ->
+                if (Destination.entries.any { it.route == target.route }) {
+                    nav.navigate(target.route) {
+                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                } else {
+                    nav.navigate(target.route)
+                }
+        }
+    }
+    val updateState by container.updates.state.collectAsState()
+    val hasUpdate = updateState is com.ohadsam.tehilim.update.UpdateState.Available
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination?.route
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                 Destination.entries.forEach { d ->
                     val label = stringResource(d.label)
                     NavigationBarItem(
+                        colors = NavigationBarItemDefaults.colors(
+                            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                        ),
                         selected = current?.substringBefore('?') == d.route || (d == Destination.FAVORITES && current.isFavoritesDetail()),
                         onClick = {
                             nav.navigate(d.route) {
@@ -66,14 +100,29 @@ fun AppRoot(container: AppContainer, startRoute: String? = null, onRouteHandled:
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(d.icon, contentDescription = label) },
+                        icon = {
+                            if (d == Destination.MORE && hasUpdate) {
+                                BadgedBox(badge = { Badge() }) { Icon(d.icon, contentDescription = label) }
+                            } else {
+                                Icon(d.icon, contentDescription = label)
+                            }
+                        },
                         label = { Text(label) },
                     )
                 }
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = Destination.TODAY.route, modifier = Modifier.padding(padding)) {
+        NavHost(
+            nav,
+            startDestination = Destination.TODAY.route,
+            modifier = Modifier.padding(padding),
+            // A short cross-fade with a hint of scale: calmer than the default slide, and it never fights the RTL direction.
+            enterTransition = { fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.98f) },
+            exitTransition = { fadeOut(tween(120)) },
+            popEnterTransition = { fadeIn(tween(220)) + scaleIn(tween(220), initialScale = 0.98f) },
+            popExitTransition = { fadeOut(tween(120)) },
+        ) {
             composable(
                 "today?mode={mode}",
                 listOf(navArgument("mode") { type = NavType.StringType; defaultValue = "month" }),
@@ -84,7 +133,7 @@ fun AppRoot(container: AppContainer, startRoute: String? = null, onRouteHandled:
                     onContinue = { nav.navigate("browse?chapter=$it&verse=0") },
                     onOpenChapter = { chapter, verse -> nav.navigate("browse?chapter=$chapter&verse=$verse") },
                     onOpenBookmarks = { nav.navigate("bookmarks") },
-                    onOpenSearch = { nav.navigate("search") },
+                    onOpenSearch = { nav.navigate("gsearch") },
                     onOpenReminders = { nav.navigate(Destination.REMINDERS.route) },
                     onAddWidget = { nav.navigate("addwidget") },
                 )
@@ -100,7 +149,7 @@ fun AppRoot(container: AppContainer, startRoute: String? = null, onRouteHandled:
                     container,
                     initialChapter = entry.arguments?.getInt("chapter") ?: 1,
                     initialVerse = entry.arguments?.getInt("verse") ?: 0,
-                    onOpenSearch = { nav.navigate("search") },
+                    onOpenSearch = { nav.navigate("gsearch") },
                     onOpenBookmarks = { nav.navigate("bookmarks") },
                 )
             }
@@ -146,6 +195,7 @@ fun AppRoot(container: AppContainer, startRoute: String? = null, onRouteHandled:
                     onAddWidget = { nav.navigate("addwidget") },
                     onOpenShare = { nav.navigate("share") },
                     onOpenUpdate = { nav.navigate("update") },
+                    onOpenSearch = { nav.navigate("gsearch") },
                 )
             }
             composable("settings") {
@@ -176,9 +226,24 @@ fun AppRoot(container: AppContainer, startRoute: String? = null, onRouteHandled:
             composable("bookmarks") {
                 BookmarksScreen(container, onBack = { nav.popBackStack() }, onOpen = { nav.navigate("browse?chapter=${it.chapter}&verse=${it.verse}") })
             }
+            composable("gsearch") {
+                com.ohadsam.tehilim.ui.search.GlobalSearchScreen(
+                    container,
+                    onBack = { nav.popBackStack() },
+                    onOpen = { go(it) },
+                    onOpenVerseSearch = { q -> nav.navigate("search?q=${android.net.Uri.encode(q)}") },
+                )
+            }
             composable("history") { HistoryScreen(container, onBack = { nav.popBackStack() }) }
-            composable("search") {
-                SearchScreen(container, onBack = { nav.popBackStack() }, onOpen = { ch, v -> nav.navigate("browse?chapter=$ch&verse=$v") })
+            composable(
+                "search?q={q}",
+                listOf(navArgument("q") { type = NavType.StringType; defaultValue = "" }),
+            ) { entry ->
+                SearchScreen(
+                    container, onBack = { nav.popBackStack() },
+                    onOpen = { ch, v -> nav.navigate("browse?chapter=$ch&verse=$v") },
+                    initialQuery = entry.arguments?.getString("q").orEmpty(),
+                )
             }
         }
     }

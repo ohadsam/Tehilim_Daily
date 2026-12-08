@@ -35,9 +35,33 @@ class NotificationHelper(private val context: Context) {
             }
             nm.createNotificationChannel(ch)
         }
+        nm.createNotificationChannel(
+            NotificationChannel(UPDATE_CHANNEL, context.getString(R.string.channel_updates), NotificationManager.IMPORTANCE_DEFAULT),
+        )
     }
 
     fun areEnabled(): Boolean = manager.areNotificationsEnabled()
+
+    /** "A new version is available": opens the update screen. Quiet channel — it is information, not a reminder. */
+    @Suppress("MissingPermission")
+    fun showUpdate(versionName: String) {
+        if (!areEnabled()) return
+        val open = PendingIntent.getActivity(
+            context, UPDATE_REQUEST,
+            Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_ROUTE, "update")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val n = NotificationCompat.Builder(context, UPDATE_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notif_update_title))
+            .setContentText(context.getString(R.string.notif_update_text, versionName))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+        manager.notify(UPDATE_NOTIFICATION_ID, n)
+    }
 
     @Suppress("MissingPermission") // POST_NOTIFICATIONS is requested in the UI; notify() is a no-op when denied.
     fun show(reminder: Reminder, message: ReminderMessage, occurrence: Occurrence, snoozeCount: Int) {
@@ -92,6 +116,10 @@ class NotificationHelper(private val context: Context) {
     }
 
     companion object {
+        private const val UPDATE_CHANNEL = "app_updates"
+        private const val UPDATE_NOTIFICATION_ID = 900
+        private const val UPDATE_REQUEST = 900
+
         fun channelId(key: String) = "reminders_$key"
 
         fun notificationId(reminderId: Long) = (reminderId % Int.MAX_VALUE).toInt() + 1000

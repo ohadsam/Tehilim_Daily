@@ -51,8 +51,8 @@ import kotlinx.coroutines.withContext
 
 /** Full-text search over the locally stored chapters; offers to download the rest when the library is incomplete. */
 @Composable
-fun SearchScreen(container: AppContainer, onBack: () -> Unit, onOpen: (chapter: Int, verse: Int) -> Unit) {
-    var query by remember { mutableStateOf("") }
+fun SearchScreen(container: AppContainer, onBack: () -> Unit, onOpen: (chapter: Int, verse: Int) -> Unit, initialQuery: String = "") {
+    var query by remember { mutableStateOf(initialQuery) }
     var library by remember { mutableStateOf<List<PsalmChapter>>(emptyList()) }
     var hits by remember { mutableStateOf<List<SearchHit>>(emptyList()) }
     var downloaded by remember { mutableIntStateOf(0) }
@@ -116,7 +116,7 @@ fun SearchScreen(container: AppContainer, onBack: () -> Unit, onOpen: (chapter: 
     }
 }
 
-private fun highlight(h: SearchHit, color: androidx.compose.ui.graphics.Color): AnnotatedString = buildAnnotatedString {
+internal fun highlight(h: SearchHit, color: androidx.compose.ui.graphics.Color): AnnotatedString = buildAnnotatedString {
     var pos = 0
     for (r in h.matches) {
         if (r.first > pos) append(h.text.substring(pos, r.first))

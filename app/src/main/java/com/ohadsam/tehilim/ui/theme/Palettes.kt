@@ -29,6 +29,30 @@ private fun palette(key: String, nameHe: String, primary: Color, secondary: Colo
     )
 }
 
+/**
+ * Material's default container colours are cold lavender greys that clash with the parchment / navy palettes (cards looked grey).
+ * Derive the five surface-container levels from the palette's own surface and text colour instead, so cards, sheets, bars and
+ * chips all sit in one warm, consistent family and layers are told apart by tone, not by shadows.
+ */
+fun ColorScheme.withTonalSurfaces(dark: Boolean): ColorScheme =
+    if (dark) {
+        copy(
+            surfaceContainerLowest = lerp(surface, Color.Black, 0.3f),
+            surfaceContainerLow = lerp(surface, onSurface, 0.04f),
+            surfaceContainer = lerp(surface, onSurface, 0.07f),
+            surfaceContainerHigh = lerp(surface, onSurface, 0.10f),
+            surfaceContainerHighest = lerp(surface, onSurface, 0.13f),
+        )
+    } else {
+        copy(
+            surfaceContainerLowest = lerp(surface, Color.White, 0.5f),
+            surfaceContainerLow = lerp(surface, onSurface, 0.025f),
+            surfaceContainer = lerp(surface, onSurface, 0.05f),
+            surfaceContainerHigh = lerp(surface, onSurface, 0.08f),
+            surfaceContainerHighest = lerp(surface, onSurface, 0.11f),
+        )
+    }
+
 object Palettes {
     val ALL: List<Palette> = listOf(
         Palette("judaica", "זהב ופרגמנט", LightColors, DarkColors, Color(0xFFB8860B)),

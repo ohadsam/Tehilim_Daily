@@ -44,6 +44,8 @@ class DateChangeReceiver : BroadcastReceiver() {
                 app.container.logger.i("Widgets", "refresh after ${intent.action ?: "midnight alarm"}")
                 WidgetUpdater.updateAll(context.applicationContext)
                 WidgetUpdater.scheduleMidnight(context.applicationContext)
+                // Once a day (rate-limited inside) look for a new app version and announce it with a notification.
+                runCatching { app.container.updates.backgroundCheck() }.getOrNull()?.let { app.container.notifications.showUpdate(it.versionName) }
             } finally {
                 pending.finish()
             }

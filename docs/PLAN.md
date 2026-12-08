@@ -23,6 +23,7 @@ Constraint: no local Gradle (see CLAUDE.md); CI is the gate. Keep batches small 
 | 16 | Chapter lists for refuah / ilui nishmat people (SPEC C6) | C6 | 0.16.0 | [x] |
 | 17 | Sharing & division: divide psalms between N people, share lists as .tehilim file / code, auto-load on the receiving side (SPEC C7) | C7 | 0.17.0 | [x] |
 | 18 | In-app update check, download and install; app sharing screen (SPEC C8) | C8 | 0.18.0 | [x] |
+| 19 | Global search, visual polish, widget close-book button, background update check (SPEC C9) | C9 | 0.19.0 | [x] |
 
 ## Per-batch routine (also in skill `batch-workflow`)
 1) read spec slice 2) implement + unit tests 3) push, CI green 4) 4-persona review (`release-checklist`) 5) version + What's New + docs 6) merge.

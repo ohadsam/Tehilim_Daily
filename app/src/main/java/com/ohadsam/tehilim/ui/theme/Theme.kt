@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 // "Judaica" palette: parchment + navy + gold.
 private val Gold = Color(0xFFB8860B)
@@ -53,6 +54,15 @@ val DarkColors: ColorScheme = darkColorScheme(
     error = Color(0xFFF2B8B5),
 )
 
+/** Soft, generously rounded corners everywhere (buttons are already pills); dialogs and sheets get the largest radius. */
+val TehilimShapes = androidx.compose.material3.Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(32.dp),
+)
+
 @Composable
 fun TehilimTheme(
     settings: com.ohadsam.tehilim.data.prefs.ThemeSettings = com.ohadsam.tehilim.data.prefs.ThemeSettings(),
@@ -76,5 +86,6 @@ fun TehilimTheme(
         val c = Color(bg)
         scheme = scheme.copy(background = c, surface = c)
     }
-    MaterialTheme(colorScheme = scheme, typography = TehilimTypography, content = content)
+    if (!settings.dynamicColor || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) scheme = scheme.withTonalSurfaces(dark)
+    MaterialTheme(colorScheme = scheme, typography = TehilimTypography, shapes = TehilimShapes, content = content)
 }

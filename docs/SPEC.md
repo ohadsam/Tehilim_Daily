@@ -112,3 +112,6 @@ A *share* is a title, a kind (plain favorite / לרפואת / לעילוי נש�
 
 ### C8 In-app updates (owner request 2026-11-23)
 Source: the latest GitHub Release of this repository (public). The app never installs anything silently: download → verify (checksum if published, same package, newer versionCode, same signing certificates) → system installer with its own confirmation. Failure states are explicit (offline / no public release / server / bad file / storage). Updates keep the data (same signature, in-place).
+
+### C9 Global search, polish, close-book (owner request 2026-12-08)
+One search for the whole app (chapters, verses, favorites, people, bookmarks, reminders, shares, screens/settings) that opens the exact target; recent searches are kept on the device. Visual language: rounded shapes, warm tonal containers, grouped rows with icons. Reading widgets: a permanent 📕 button next to the bookmark button returns to the landing screen. Updates: daily automatic check (foreground and background) with notification.

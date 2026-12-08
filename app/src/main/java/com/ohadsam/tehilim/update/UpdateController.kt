@@ -59,6 +59,22 @@ class UpdateController(
     /** True when an update was found and the user has not already declined this very build. */
     fun shouldOffer(info: UpdateInfo): Boolean = info.build == null || info.build != dismissedBuild
 
+    /**
+     * Daily check without the UI (called from the midnight broadcast): returns the new version to announce, once per build,
+     * or null when updates are off, the last check was less than a day ago, nothing newer exists or the network failed.
+     */
+    suspend fun backgroundCheck(): UpdateInfo? {
+        if (!autoCheck || clock() - prefs.getLong(KEY_LAST, 0) < DAY_MS) return null
+        val info = withContext(Dispatchers.IO) { runCatching { fetchLatest() } }.getOrNull() ?: return null
+        prefs.edit().putLong(KEY_LAST, clock()).apply()
+        if (!ReleaseParser.isNewer(info, installedBuild, installedName)) return null
+        if (info.build != null && info.build == prefs.getLong(KEY_NOTIFIED, 0)) return null
+        prefs.edit().putLong(KEY_NOTIFIED, info.build ?: 0).apply()
+        if (_state.value is UpdateState.Idle || _state.value is UpdateState.UpToDate) _state.value = UpdateState.Available(info)
+        logger.i(TAG, "background check: new version ${info.versionName}")
+        return info
+    }
+
     /** Called on app start: at most one check a day, silent on failure. */
     fun autoCheckIfDue() {
         if (!autoCheck || clock() - prefs.getLong(KEY_LAST, 0) < DAY_MS) return
@@ -211,6 +227,7 @@ class UpdateController(
         private const val KEY_AUTO = "auto"
         private const val KEY_LAST = "last_check"
         private const val KEY_DISMISSED = "dismissed_build"
+        private const val KEY_NOTIFIED = "notified_build"
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val BUFFER = 16 * 1024
     }

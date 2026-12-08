@@ -98,6 +98,8 @@ class AppContainer(context: Context) {
         ReminderScheduler(context.applicationContext, reminders, locations, logger)
     }
 
+    val searchHistory: com.ohadsam.tehilim.search.SearchHistory = com.ohadsam.tehilim.search.SearchHistory(context.applicationContext)
+
     val sharedLists: com.ohadsam.tehilim.share.SharedListsStore = com.ohadsam.tehilim.share.SharedListsStore(context.applicationContext)
 
     /** Text of a share that arrived from outside (opened file / forwarded message), waiting for the sharing screen to show it. */
