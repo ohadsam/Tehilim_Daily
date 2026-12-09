@@ -72,7 +72,6 @@ fun UpdateScreen(container: AppContainer, onBack: () -> Unit) {
     }
 }
 
-@Composable
 /** The check / download / install controls with their status; shown on the update screen and directly on the "עוד" screen. */
 @Composable
 internal fun UpdateCard(updates: UpdateController, state: UpdateState) {
