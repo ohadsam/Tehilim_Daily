@@ -84,6 +84,7 @@ fun SettingsScreen(
     onOpenHistory: () -> Unit,
     onShowWhatsNew: () -> Unit,
     onOpenPermissions: () -> Unit = {},
+    onOpenUpdate: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -252,6 +253,7 @@ fun SettingsScreen(
 
         Section(R.string.more_about) {
             Text(stringResource(R.string.more_version, BuildConfig.VERSION_NAME))
+            NavRow(R.string.up_check_row, onOpenUpdate)
             NavRow(R.string.more_whats_new) { showWhatsNew = true }
             NavRow(R.string.set_licenses) { showLicenses = true }
             Text(stringResource(R.string.set_sefaria), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

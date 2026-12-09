@@ -209,6 +209,7 @@ fun AppRoot(container: AppContainer, startRoute: String? = null, onRouteHandled:
                     onOpenHistory = { nav.navigate("history") },
                     onShowWhatsNew = { nav.navigate("more") },
                     onOpenPermissions = { nav.navigate("permissions") },
+                    onOpenUpdate = { nav.navigate("update") },
                 )
             }
             composable("update") { com.ohadsam.tehilim.ui.update.UpdateScreen(container, onBack = { nav.popBackStack() }) }

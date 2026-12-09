@@ -79,6 +79,13 @@ fun MoreScreen(
             }
         }
 
+        // The update controls sit right here so nobody has to hunt for them: version, "check for updates", download, install.
+        GroupTitle(stringResource(R.string.up_section))
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.up_installed, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE), style = MaterialTheme.typography.bodyMedium)
+            com.ohadsam.tehilim.ui.update.UpdateCard(container.updates, update)
+        }
+
         GroupTitle(stringResource(R.string.more_group_my))
         GroupCard {
             IconRow(Icons.Filled.Bookmark, stringResource(R.string.bm_title), onOpenBookmarks)

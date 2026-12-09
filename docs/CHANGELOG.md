@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.19.1
+- Owner could not find the update button: the full update card (installed version, "בדיקת עדכונים", download with progress, install) now sits at the top of "עוד", and "בדיקת עדכונים והורדת גרסה חדשה" is a row in Settings → About. `UpdateCard` is shared with the update screen. (Builds older than 0.18.0 have no updater: they need one manual install of a newer APK.)
+
 ## 0.19.0
 - Global search (SPEC C9): `GlobalSearch` (pure, tested) over chapters / verse refs ("כג", "פרק קי״ט", "כג:ד" — Hebrew letters count as a number only in canonical form, so ordinary words are not read as chapters), screens and settings (aliases from string resources), favorites, people, bookmarks, reminders and share lists, plus verse text through `PsalmSearch`. `GlobalSearchScreen` groups results with filter chips, remembers the last searches (`SearchHistory`) and is reachable from every toolbar search action and from a search field at the top of "עוד". The old verse search stays (`search?q=`) for the full list.
 - Visual polish: rounded `Shapes`, warm tonal surface-container levels derived from each palette (the default Material greys clashed with parchment/navy; `withTonalSurfaces`), calmer typography weights, themed navigation bar, cross-fade transitions, "עוד" rebuilt from reusable `GroupCard`/`IconRow` with icons and an update badge.

@@ -535,4 +535,6 @@
     <string name="channel_updates">עדכוני האפליקציה</string>
     <string name="notif_update_title">יצאה גרסה חדשה של תהילים יומי</string>
     <string name="notif_update_text">גרסה %1$s מוכנה — לחצו כדי להוריד ולהתקין.</string>
+    <string name="up_section">גרסה ועדכונים</string>
+    <string name="up_check_row">בדיקת עדכונים והורדת גרסה חדשה</string>
 </resources>
