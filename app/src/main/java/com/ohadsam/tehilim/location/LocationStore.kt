@@ -62,9 +62,9 @@ class LocationStore(context: Context) {
         get() = runCatching { TzeitMethod.valueOf(prefs.getString(KEY_TZEIT, null) ?: "") }.getOrDefault(TzeitMethod.DEGREES_8_5)
         set(value) = prefs.edit().putString(KEY_TZEIT, value.name).apply()
 
-    /** User override of the candle-lighting offset in minutes (null = the place's default: 40 in Jerusalem, else 18). */
+    /** User override of the candle-lighting offset in minutes (null = the place's default: 40 in Jerusalem, 20 elsewhere in Israel, 18 abroad). */
     var candleMinutesOverride: Int?
-        get() = if (prefs.contains(KEY_CANDLE)) prefs.getInt(KEY_CANDLE, 18) else null
+        get() = if (prefs.contains(KEY_CANDLE)) prefs.getInt(KEY_CANDLE, Places.ISRAEL_CANDLES) else null
         set(value) = prefs.edit().apply { if (value == null) remove(KEY_CANDLE) else putInt(KEY_CANDLE, value) }.apply()
 
     /** The place used for all zmanim; never fails (falls back to Jerusalem). */

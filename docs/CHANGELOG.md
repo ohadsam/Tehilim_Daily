@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.19.2
+- Candle lighting default is now 20 minutes before sunset in Israeli places (Jerusalem stays 40, abroad 18): `Places.ISRAEL_CANDLES`/`DIASPORA_CANDLES`; auto and custom locations pick by `inIsrael`. A manual override in the location screen still wins.
+
 ## 0.19.1
 - Owner could not find the update button: the full update card (installed version, "בדיקת עדכונים", download with progress, install) now sits at the top of "עוד", and "בדיקת עדכונים והורדת גרסה חדשה" is a row in Settings → About. `UpdateCard` is shared with the update screen. (Builds older than 0.18.0 have no updater: they need one manual install of a newer APK.)
 

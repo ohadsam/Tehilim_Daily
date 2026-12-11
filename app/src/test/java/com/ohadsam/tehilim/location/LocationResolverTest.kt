@@ -34,9 +34,9 @@ class LocationResolverTest {
     }
 
     @Test
-    fun autoNearJerusalemUsesFortyMinutesElsewhereEighteen() {
+    fun autoNearJerusalemUsesFortyMinutesElsewhereInIsraelTwenty() {
         assertEquals(40, LocationResolver.resolve(LocationChoice.Auto, GeoFix(31.78, 35.22), null, il).place.candleLightingMinutes)
-        assertEquals(18, LocationResolver.resolve(LocationChoice.Auto, GeoFix(32.08, 34.78), null, il).place.candleLightingMinutes)
+        assertEquals(20, LocationResolver.resolve(LocationChoice.Auto, GeoFix(32.08, 34.78), null, il).place.candleLightingMinutes)
     }
 
     @Test

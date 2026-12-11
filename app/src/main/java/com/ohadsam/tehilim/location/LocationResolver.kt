@@ -22,7 +22,6 @@ data class ResolvedLocation(val place: GeoPlace, val source: LocationSource)
 object LocationResolver {
     private const val NEAR_JERUSALEM_KM = 15.0
     private const val JERUSALEM_CANDLES = 40
-    private const val DEFAULT_CANDLES = 18
     private val israelZones = setOf("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel")
 
     fun resolve(
@@ -56,20 +55,23 @@ object LocationResolver {
             elevationMeters = fix.elevationMeters,
             zoneId = zone.id,
             inIsrael = inIsrael,
-            candleLightingMinutes = if (nearJerusalem) JERUSALEM_CANDLES else DEFAULT_CANDLES,
+            candleLightingMinutes = if (nearJerusalem) JERUSALEM_CANDLES else if (inIsrael) Places.ISRAEL_CANDLES else Places.DIASPORA_CANDLES,
         )
     }
 
-    private fun customPlace(c: LocationChoice.Custom, zone: ZoneId) = GeoPlace(
-        id = "custom",
-        nameHe = c.name.ifBlank { "מיקום מותאם" },
-        latitude = c.latitude,
-        longitude = c.longitude,
-        elevationMeters = c.elevationMeters,
-        zoneId = zone.id,
-        inIsrael = isInIsrael(c.latitude, c.longitude, zone),
-        candleLightingMinutes = DEFAULT_CANDLES,
-    )
+    private fun customPlace(c: LocationChoice.Custom, zone: ZoneId): GeoPlace {
+        val inIsrael = isInIsrael(c.latitude, c.longitude, zone)
+        return GeoPlace(
+            id = "custom",
+            nameHe = c.name.ifBlank { "מיקום מותאם" },
+            latitude = c.latitude,
+            longitude = c.longitude,
+            elevationMeters = c.elevationMeters,
+            zoneId = zone.id,
+            inIsrael = inIsrael,
+            candleLightingMinutes = if (inIsrael) Places.ISRAEL_CANDLES else Places.DIASPORA_CANDLES,
+        )
+    }
 
     /** Rough Israel bounding box AND an Israeli device time zone; avoids misclassifying nearby countries. */
     fun isInIsrael(lat: Double, lon: Double, zone: ZoneId): Boolean =
